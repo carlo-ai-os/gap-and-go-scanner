@@ -159,6 +159,14 @@ NEWS_IMPACT = "High"
 NEWS_TAG_BEFORE_MIN = 30                  # tag from 30 min before ...
 NEWS_TAG_AFTER_MIN = 15                   # ... to 15 min after; a tag, never a block
 
+# ----------------------------------------------------------------- catalyst line (optional, needs EXA_API_KEY)
+CATALYST_ENABLED = True                   # with a key set, each alert says why the stock is moving. False = off
+CATALYST_WINDOW_DAYS = 3                  # only pages published in the last 3 calendar days count, so on a Monday
+                                          # Friday's news still does
+CATALYST_TIMEOUT_SECONDS = 8              # the longest an alert may wait for Exa; after that it goes out without the line
+CATALYST_MAX_WORDS = 15                   # a longer reason is cut to this many words
+CATALYST_RESULTS = 5                      # results to ask for in the fallback search
+
 # ----------------------------------------------------------------- end of day / health
 SCORE_EOD_AT = "16:30"
 SCORE_EOD_UNTIL = "20:00"                 # a missed 16:30 run still scores up to 20:00
