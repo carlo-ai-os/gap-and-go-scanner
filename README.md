@@ -209,6 +209,33 @@ Known limits: the stock list is today's list, so failed companies are missing an
 
 The scanner writes to `data/` and `logs/`, which git ignores. `market_calendar.py` lists NYSE holidays by year. When a year is missing, the scanner reports it instead of guessing.
 
+## FAQ
+
+### Do I need a Schwab API token?
+Yes. All quotes and price history come from the Schwab API, so the scanner cannot run without it. You need three things:
+
+1. **A Schwab brokerage account.**
+2. **An approved app** in the [Schwab developer portal](https://developer.schwab.com), which gives you an app key and an app secret. Approval can take a few days.
+3. **A login token.** Run `python schwab_client.py --login` once to create it. It lasts 7 days, then you log in again.
+
+The tests are the exception: they run on made-up data and need no Schwab account.
+
+### What else does it depend on?
+- **Python 3.9 or newer**, on macOS or Linux. Windows is not supported, because the scanner uses Unix file locks.
+- **Python packages**, installed by `pip install -r requirements.txt`: `schwab-py` (pinned to one version, because the login code relies on it), `authlib`, `httpx`, `pandas`, `numpy`, `requests`, `python-dotenv` and `tzdata`. Running the tests also needs `pytest`, from `requirements-dev.txt`.
+- **Two free public data feeds**, with no account or key: the NASDAQ Trader symbol lists (to build the stock universe) and the ForexFactory weekly calendar (for the economic news tag).
+- **Telegram (optional).** A bot token and chat ID send alerts to your phone. Without them, alerts appear as macOS notifications, so on Linux you need Telegram to see alerts.
+- **macOS `launchd` or Linux `cron` (optional)**, to run the scanner on a schedule.
+
+### Does it place trades?
+No. It only reads quotes, price history and instrument details. There is no order code in the project.
+
+### Does it cost anything to run?
+The scanner is free, and the two public feeds are free. Check Schwab's own terms for its account and API.
+
+### Can I use another broker or data provider?
+Not yet. The filters work on plain pandas tables, so a different provider can replace `schwab_data.py`, but only the Schwab version is written.
+
 ## Roadmap
 - **Catalyst line:** one line on each alert saying why the stock is moving, with a source link, using the Exa search API. Planned, not built. See [`docs/ROADMAP_CATALYST_LINE.md`](docs/ROADMAP_CATALYST_LINE.md).
 - **Other data sources:** the filters work on plain pandas tables, so another data provider can replace `schwab_data.py`.
