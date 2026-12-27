@@ -1,0 +1,26 @@
+{
+  "requestId": "00000000000000000000000000000003",
+  "resolvedSearchType": "neural",
+  "results": [
+    {
+      "id": "https://markets.example.org/quote/XYZ",
+      "title": "EXAMPLE ROBOTICS, INC. (XYZ)",
+      "url": "https://markets.example.org/quote/XYZ",
+      "publishedDate": "2026-10-20T22:00:00.000Z"
+    },
+    {
+      "id": "https://markets.example.org/other-co-contract",
+      "title": "Other Robotics wins a warehouse contract",
+      "url": "https://markets.example.org/other-co-contract",
+      "publishedDate": "2026-10-20T18:00:00.000Z"
+    },
+    {
+      "id": "https://news.example.com/2026/10/20/example-robotics-contract",
+      "title": "Example Robotics wins a warehouse contract | Example News",
+      "url": "https://news.example.com/2026/10/20/example-robotics-contract",
+      "publishedDate": "2026-10-20T00:00:00.000Z"
+    }
+  ],
+  "searchTime": 812.4,
+  "costDollars": {"total": 0.007, "search": {"neural": 0.007}}
+}

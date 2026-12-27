@@ -1,0 +1,23 @@
+{
+  "requestId": "00000000000000000000000000000001",
+  "answer": {
+    "is_event": true,
+    "reason": "Example Robotics raised its full-year outlook after quarterly results.",
+    "source_url": "https://news.example.com/2026/10/20/example-robotics-raises-outlook"
+  },
+  "citations": [
+    {
+      "id": "https://markets.example.org/xyz-shares",
+      "title": "Why XYZ shares are up today",
+      "url": "https://markets.example.org/xyz-shares",
+      "publishedDate": "2026-10-20T14:01:25.000Z"
+    },
+    {
+      "id": "https://news.example.com/2026/10/20/example-robotics-raises-outlook",
+      "title": "Example Robotics raises full-year outlook - Example News",
+      "url": "https://news.example.com/2026/10/20/example-robotics-raises-outlook",
+      "publishedDate": "2026-10-20T20:05:00.000Z"
+    }
+  ],
+  "costDollars": {"total": 0.005}
+}

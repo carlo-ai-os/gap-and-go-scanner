@@ -1,0 +1,12 @@
+{
+  "requestId": "00000000000000000000000000000002",
+  "answer": {"source_url": "", "reason": "", "is_event": false},
+  "citations": [
+    {
+      "id": "https://markets.example.org/quote/XYZ",
+      "title": "Example Robotics (XYZ) Stock Price, News & Analysis",
+      "url": "https://markets.example.org/quote/XYZ"
+    }
+  ],
+  "costDollars": {"total": 0.005}
+}
