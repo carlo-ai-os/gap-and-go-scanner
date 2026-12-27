@@ -2,7 +2,8 @@
 
 All six filters (gap_and_go.evaluate) must pass on the last closed 5-min bar. One alert per ticker
 per day: price, stop (low of day - 1%), 1R, the 0.75R / 1R levels, a size at 1% risk capped
-at 10% of the reference account, and the news tag. Alerts only: nothing here places orders.
+at 10% of the reference account, the news tag and, with an Exa key,
+the catalyst line. Alerts only: nothing here places orders.
 """
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ import datetime as dt
 
 import pandas as pd
 
+import catalyst
 import config as C
 import econ_calendar
 import health
@@ -132,6 +134,8 @@ def alert_text(a: dict) -> str:
     if a["over_daily_cap"]:
         lines.append(f"⚠️ #{a['n_today']} today: past the limit of {C.MAX_TRADES_PER_DAY} trades a day")
     lines += ["📰 " + e(t) for t in a["news"]]
+    if a.get("catalyst"):                            # info only: why the stock is moving, with its source
+        lines.append(e(a["catalyst"]))
     lines += ["ℹ️ " + e(t) + f" (range/gap {a['pin_ratio']:.2f}, info only)" for t in a.get("info", [])]
     lines.append(f"<i>Gap and go alert #{a['n_today']} · {a['alert_time']} ET · no order placed</i>")
     return "\n".join(lines)
@@ -206,7 +210,10 @@ def run_live(now: dt.datetime, state: dict, log) -> str:
         health.failed(state, "scanner_b data", f"{len(faults)} gappers failed on data, not rules: "
                       + ", ".join(f"{s} ({r})" for s, r in sorted(faults.items())[:20]), now,
                       key="scanner_b|data|" + ",".join(sorted(faults)))
+    why = catalyst.lines_for([a["symbol"] for a in alerts], log)   # a tag: {} when off, slow or failing
     for a in alerts:
+        if a["symbol"] in why:
+            a["catalyst"] = why[a["symbol"]]
         notify.send(alert_text(a), f"Gap and go {a['symbol']}")
         state.setdefault("alerted", []).append(a["symbol"])
         state.setdefault("alerts", []).append(a)
