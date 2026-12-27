@@ -1,0 +1,9 @@
+# schwab-py is pinned: schwab_client.py and reauth_finish.py rely on this version's login internals.
+schwab-py==0.0.0a25
+authlib>=1.3,<2
+httpx>=0.27,<1
+numpy>=1.24
+pandas>=2.0,<3
+python-dotenv>=1.0
+requests>=2.31
+tzdata

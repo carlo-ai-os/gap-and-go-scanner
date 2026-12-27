@@ -1,0 +1,32 @@
+# secrets
+.env
+.env.*
+!.env.example
+token*.json
+token*.json.*
+*.bak
+
+# run state and data
+data/
+logs/
+backtest/data/
+backtest/out/
+backtest/swing/data/
+backtest/swing/out/
+
+# result pages written by the backtest
+backtest/RESULTS.md
+backtest/GRID_RESULTS.md
+backtest/*_RESULTS.md
+backtest/swing/RESULTS_SWING.md
+backtest/ledger.json
+backtest/swing/ledger.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+.DS_Store

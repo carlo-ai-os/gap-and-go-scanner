@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Template: keeps com.example.gap-scanner on ET trading hours (schedule.py). Replace __PYTHON__ and
+     __INSTALL_DIR__ before installing (see README). Runs at login, when /private/etc changes (a time-zone
+     switch), and every hour. schedule.py does nothing when the schedule is unchanged. -->
+<dict>
+	<key>Label</key>
+	<string>com.example.gap-scanner-schedule</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__PYTHON__</string>
+		<string>__INSTALL_DIR__/schedule.py</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>WatchPaths</key>
+	<array>
+		<string>/private/etc</string>
+	</array>
+	<key>StartInterval</key>
+	<integer>3600</integer>
+	<key>StandardOutPath</key>
+	<string>__INSTALL_DIR__/logs/schedule.out</string>
+	<key>StandardErrorPath</key>
+	<string>__INSTALL_DIR__/logs/schedule.err</string>
+</dict>
+</plist>
