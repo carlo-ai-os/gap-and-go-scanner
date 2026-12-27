@@ -53,7 +53,7 @@ Gap and go alert #1 · 10:05 ET · no order placed
 
 ## Install
 ```bash
-git clone <this repository's URL> gap_and_go_scanner
+git clone https://github.com/carlo-ai-os/gap-and-go-scanner.git gap_and_go_scanner
 cd gap_and_go_scanner
 python3 -m venv .venv
 source .venv/bin/activate
