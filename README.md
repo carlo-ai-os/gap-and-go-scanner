@@ -45,11 +45,23 @@ Gap and go alert #1 · 10:05 ET · no order placed
 
 `1R` is the distance from the price to the stop, so a trade that makes `+1R` earned what it risked. `LOD` and `HOD` are the low and high of the day, `PMH` is the premarket high, and `RVOL` is relative volume.
 
+### The catalyst line (optional)
+With an [Exa](https://exa.ai) key, each alert gets one more line that says why the stock is moving, with a link to the source:
+
+```
+why: raised its full-year outlook after quarterly results · src: https://example.com/article
+```
+
+Only pages from the last 3 days count. When there is no recent news about the company, the line reads `why: no stock-specific news found`. It is a tag: it never blocks, ranks or sizes an alert. If Exa is slow or fails, the alert goes out without it.
+
+To turn it on, put `EXA_API_KEY` in `.env`, then try it with `python catalyst.py NVDA`. In our tests Exa charged half a cent per alert, or 1.2 cents when a second search was needed. The details are in [`docs/CATALYST_LINE.md`](docs/CATALYST_LINE.md).
+
 ## Requirements
 - **Python 3.9 or newer.**
 - **macOS or Linux.** The scanner uses Unix file locks. The scheduler and the desktop notifications are macOS only; on Linux, use cron and Telegram.
 - **A Schwab brokerage account and an approved app** in the [Schwab developer portal](https://developer.schwab.com). Approval can take a few days. The scanner only reads quotes and price history.
 - **A Telegram bot (optional).** Without one, alerts appear as macOS notifications.
+- **An Exa API key (optional).** It adds the catalyst line to alerts.
 
 ## Install
 ```bash
@@ -74,6 +86,7 @@ Fill in `.env`:
 | `SCHWAB_CALLBACK_URL` | Must match the callback URL registered for the app exactly |
 | `SCHWAB_TOKEN_PATH` | Where the login token is kept (default: `token.json` in this folder) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional: your bot and the chat to send to |
+| `EXA_API_KEY` | Optional: turns on the catalyst line |
 
 Variables already set in your environment win over the file. `.env` and the token file are ignored by git. Never commit them.
 
@@ -90,6 +103,7 @@ Open the link it prints, log in and press Allow. The browser lands on a 127.0.0.
 ## Run
 ```bash
 python run.py --test-telegram               # send one test message
+python catalyst.py NVDA                     # try the catalyst line on one ticker (needs an Exa key)
 python universe.py                          # build the stock list (run.py also does this weekly)
 python run.py --dry-run                     # live data now, prints instead of sending
 python run.py --at "2026-10-26 10:35"       # replay a past New York time, prints only
@@ -147,7 +161,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests backtest/swing/tests -q
 ```
 
-The tests use hand-built bars and synthetic data. They need no network, no Schwab login and no Telegram bot. The daily bars in `tests/fixtures/` are made up; `make_fixtures.py` there writes them.
+The tests use hand-built bars and synthetic data. They need no network, no Schwab login, no Telegram bot and no Exa key. The daily bars in `tests/fixtures/` are made up; `make_fixtures.py` there writes them.
 
 ## Change the rule set
 Every threshold is in `config.py`, with the reason for its value next to it. The live scanner, the scorer and the main backtest all read the same values.
@@ -159,6 +173,7 @@ Every threshold is in `config.py`, with the reason for its value next to it. The
 | The entry window | `EARLIEST_ENTRY`, `LATEST_ENTRY`, `FORCE_CLOSE` |
 | Exits | `STOP_LOD_PCT`, `PARTIAL_R`, `PARTIAL_FRACTION`, `BREAKEVEN_R` |
 | Position size lines | `REFERENCE_ACCOUNT_USD`, `PLAY_SIZES_USD`, `RISK_PER_TRADE_PCT`, `MAX_POSITION_PCT` |
+| The catalyst line | `CATALYST_ENABLED`, `CATALYST_WINDOW_DAYS`, `CATALYST_TIMEOUT_SECONDS`, `CATALYST_MAX_WORDS`, `CATALYST_RESULTS` |
 | Live warning limits | `BACKTEST_WORST_DD_R`, `EMA_TRAIL_WORST_DD_R` |
 
 The account size, position sizes and warning limits are example values. Set your own.
@@ -202,6 +217,7 @@ Known limits: the stock list is today's list, so failed companies are missing an
 | `universe.py`, `scanner_a.py`, `scanner_b.py`, `score_eod.py` | The four daily tasks |
 | `schwab_client.py`, `schwab_data.py` | Schwab login and data |
 | `reauth_reminder.py`, `reauth_finish.py` | The weekly login link |
+| `catalyst.py` | The optional catalyst line |
 | `notify.py`, `health.py` | Messages and health checks |
 | `market_calendar.py`, `econ_calendar.py` | NYSE sessions and economic events |
 | `schedule.py`, `launchd/` | macOS scheduling |
@@ -220,26 +236,33 @@ Yes. All quotes and price history come from the Schwab API, so the scanner canno
 
 The tests are the exception: they run on made-up data and need no Schwab account.
 
+### Do I need an Exa key?
+No, it is optional. Without one, the scanner works the same and alerts have no `why:` line. A key adds a line that says why the stock is moving, with a source link. Exa charges for each lookup: in our tests, half a cent to 1.2 cents per alert.
+
 ### What else does it depend on?
 - **Python 3.9 or newer**, on macOS or Linux. Windows is not supported, because the scanner uses Unix file locks.
 - **Python packages**, installed by `pip install -r requirements.txt`: `schwab-py` (pinned to one version, because the login code relies on it), `authlib`, `httpx`, `pandas`, `numpy`, `requests`, `python-dotenv` and `tzdata`. Running the tests also needs `pytest`, from `requirements-dev.txt`.
 - **Two free public data feeds**, with no account or key: the NASDAQ Trader symbol lists (to build the stock universe) and the ForexFactory weekly calendar (for the economic news tag).
 - **Telegram (optional).** A bot token and chat ID send alerts to your phone. Without them, alerts appear as macOS notifications, so on Linux you need Telegram to see alerts.
+- **Exa (optional).** A key adds the catalyst line to alerts.
 - **macOS `launchd` or Linux `cron` (optional)**, to run the scanner on a schedule.
 
 ### Does it place trades?
 No. It only reads quotes, price history and instrument details. There is no order code in the project.
 
 ### Does it cost anything to run?
-The scanner is free, and the two public feeds are free. Check Schwab's own terms for its account and API.
+The scanner is free, and the two public feeds are free. The optional catalyst line is paid: see "Do I need an Exa key?". Check Schwab's own terms for its account and API.
 
 ### Can I use another broker or data provider?
 Not yet. The filters work on plain pandas tables, so a different provider can replace `schwab_data.py`, but only the Schwab version is written.
 
 ## Roadmap
-- **Catalyst line:** one line on each alert saying why the stock is moving, with a source link, using the Exa search API. Planned, not built. See [`docs/ROADMAP_CATALYST_LINE.md`](docs/ROADMAP_CATALYST_LINE.md).
+- **Check the catalyst line's accuracy (planned):** replay past alerts and measure how often the linked page supports the line. See [`docs/CATALYST_LINE.md`](docs/CATALYST_LINE.md).
 - **Other data sources:** the filters work on plain pandas tables, so another data provider can replace `schwab_data.py`.
 - **Rule sets as files:** load a named rule set instead of editing `config.py`.
+
+**Done:**
+- **Catalyst line:** one line on each alert saying why the stock is moving, with a source link, using the Exa search API. See [`docs/CATALYST_LINE.md`](docs/CATALYST_LINE.md).
 
 ## License
 MIT. See [`LICENSE`](LICENSE).
